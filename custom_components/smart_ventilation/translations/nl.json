@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ventilatiesysteem toevoegen",
+        "description": "Kies de ventilator die geregeld moet worden en waar de buitenlucht gemeten wordt. Kamers voeg je daarna toe op de integratiepagina.",
+        "data": {
+          "fan": "Ventilator",
+          "weather": "Weer",
+          "outside_temperature": "Buitentemperatuursensor",
+          "outside_humidity": "Buitenvochtsensor"
+        },
+        "data_description": {
+          "fan": "Een dimbare lamp, een ventilator met regelbare snelheid of een getal dat de snelheid instelt.",
+          "weather": "Levert de buitentemperatuur en -luchtvochtigheid.",
+          "outside_temperature": "Optioneel. Vervangt de temperatuur van de weerentiteit.",
+          "outside_humidity": "Optioneel. Vervangt de luchtvochtigheid van de weerentiteit."
+        }
+      },
+      "reconfigure": {
+        "title": "Ventilatiesysteem wijzigen",
+        "description": "Kies de ventilator die geregeld moet worden en waar de buitenlucht gemeten wordt. Kamers voeg je daarna toe op de integratiepagina.",
+        "data": {
+          "fan": "Ventilator",
+          "weather": "Weer",
+          "outside_temperature": "Buitentemperatuursensor",
+          "outside_humidity": "Buitenvochtsensor"
+        },
+        "data_description": {
+          "fan": "Een dimbare lamp, een ventilator met regelbare snelheid of een getal dat de snelheid instelt.",
+          "weather": "Levert de buitentemperatuur en -luchtvochtigheid.",
+          "outside_temperature": "Optioneel. Vervangt de temperatuur van de weerentiteit.",
+          "outside_humidity": "Optioneel. Vervangt de luchtvochtigheid van de weerentiteit."
+        }
+      }
+    },
+    "error": {
+      "fan_not_found": "Deze entiteit bestaat op dit moment niet.",
+      "fan_without_speed": "De snelheid van deze entiteit is niet regelbaar.",
+      "outside_required": "Kies een weerentiteit of een buitentemperatuursensor."
+    },
+    "abort": {
+      "already_configured": "Deze ventilator wordt al geregeld door een ander ventilatiesysteem.",
+      "reconfigure_successful": "De wijzigingen zijn opgeslagen."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Kamer",
+      "initiate_flow": {
+        "user": "Kamer toevoegen",
+        "reconfigure": "Kamer wijzigen"
+      },
+      "step": {
+        "user": {
+          "title": "Kamer toevoegen",
+          "description": "De kamer vraagt zoveel lucht als de meest dringende meting nodig heeft. Laat sensoren die de kamer niet heeft leeg.",
+          "data": {
+            "name": "Naam",
+            "temperature": "Temperatuursensor",
+            "humidity": "Vochtsensor",
+            "co2": "CO₂-sensor",
+            "cooling": "Koelen met buitenlucht",
+            "thermostat": "Thermostaat"
+          },
+          "data_description": {
+            "temperature": "Nodig om te koelen en om de luchtvochtigheid met buiten te vergelijken.",
+            "humidity": "Heeft een temperatuursensor in dezelfde kamer nodig.",
+            "cooling": "Ventileer boven de doeltemperatuur als het buiten koeler is.",
+            "thermostat": "Optioneel. De kamer wordt niet gekoeld zolang deze thermostaat in een verwarmingsstand staat."
+          },
+          "sections": {
+            "overrides": {
+              "name": "Afwijkende instellingen voor deze kamer",
+              "description": "Laat leeg om de gedeelde waarden te gebruiken. Geef een badkamer bijvoorbeeld een kleiner vochtbereik en een hoger maximum.",
+              "data": {
+                "temperature_gain": "Temperatuurreactie",
+                "max_temperature_demand": "Maximale temperatuurvraag",
+                "humidity_range": "Vochtbereik",
+                "max_humidity_demand": "Maximale vochtvraag",
+                "co2_range": "CO₂-bereik",
+                "max_co2_demand": "Maximale CO₂-vraag"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Kamer wijzigen",
+          "description": "De kamer vraagt zoveel lucht als de meest dringende meting nodig heeft. Laat sensoren die de kamer niet heeft leeg.",
+          "data": {
+            "name": "Naam",
+            "temperature": "Temperatuursensor",
+            "humidity": "Vochtsensor",
+            "co2": "CO₂-sensor",
+            "cooling": "Koelen met buitenlucht",
+            "thermostat": "Thermostaat"
+          },
+          "data_description": {
+            "temperature": "Nodig om te koelen en om de luchtvochtigheid met buiten te vergelijken.",
+            "humidity": "Heeft een temperatuursensor in dezelfde kamer nodig.",
+            "cooling": "Ventileer boven de doeltemperatuur als het buiten koeler is.",
+            "thermostat": "Optioneel. De kamer wordt niet gekoeld zolang deze thermostaat in een verwarmingsstand staat."
+          },
+          "sections": {
+            "overrides": {
+              "name": "Afwijkende instellingen voor deze kamer",
+              "description": "Laat leeg om de gedeelde waarden te gebruiken. Geef een badkamer bijvoorbeeld een kleiner vochtbereik en een hoger maximum.",
+              "data": {
+                "temperature_gain": "Temperatuurreactie",
+                "max_temperature_demand": "Maximale temperatuurvraag",
+                "humidity_range": "Vochtbereik",
+                "max_humidity_demand": "Maximale vochtvraag",
+                "co2_range": "CO₂-bereik",
+                "max_co2_demand": "Maximale CO₂-vraag"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "name_required": "Vul een naam in.",
+        "temperature_required": "Luchtvochtigheid werkt alleen samen met een temperatuursensor.",
+        "nothing_to_control": "Kies minstens een vochtsensor, een CO₂-sensor of een temperatuursensor met koelen aan."
+      },
+      "abort": {
+        "reconfigure_successful": "De wijzigingen zijn opgeslagen."
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "target_temperature": {
+        "name": "Doeltemperatuur"
+      },
+      "temperature_gain": {
+        "name": "Temperatuurreactie"
+      },
+      "max_temperature_demand": {
+        "name": "Maximale temperatuurvraag"
+      },
+      "min_humidity": {
+        "name": "Minimale luchtvochtigheid"
+      },
+      "max_humidity": {
+        "name": "Maximale luchtvochtigheid"
+      },
+      "humidity_range": {
+        "name": "Vochtbereik"
+      },
+      "max_humidity_demand": {
+        "name": "Maximale vochtvraag"
+      },
+      "target_co2": {
+        "name": "Doel CO₂"
+      },
+      "co2_range": {
+        "name": "CO₂-bereik"
+      },
+      "max_co2_demand": {
+        "name": "Maximale CO₂-vraag"
+      },
+      "min_speed": {
+        "name": "Minimale snelheid"
+      },
+      "max_night_speed": {
+        "name": "Maximale snelheid 's nachts"
+      }
+    },
+    "sensor": {
+      "demand": {
+        "name": "Ventilatievraag",
+        "state_attributes": {
+          "temperature_demand": {
+            "name": "Temperatuurvraag"
+          },
+          "humidity_demand": {
+            "name": "Vochtvraag"
+          },
+          "co2_demand": {
+            "name": "CO₂-vraag"
+          }
+        }
+      },
+      "target_speed": {
+        "name": "Doelsnelheid",
+        "state_attributes": {
+          "deciding_room": {
+            "name": "Bepalende kamer"
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic": {
+        "name": "Automatische regeling"
+      }
+    },
+    "time": {
+      "night_end": {
+        "name": "Einde nacht"
+      },
+      "night_start": {
+        "name": "Begin nacht"
+      }
+    }
+  }
+}
