@@ -1,0 +1,13 @@
+{
+  "domain": "smart_ventilation",
+  "name": "Smart Ventilation – Demand Control",
+  "categories": ["climate.fans_ventilation"],
+  "codeowners": ["@luukholleman"],
+  "config_flow": true,
+  "documentation": "https://github.com/TriggerPixel/smart-ventilation",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/TriggerPixel/smart-ventilation/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add ventilation system",
+        "description": "Choose the fan to control and where the outside air is measured. You add rooms in the next step, from the integration page.",
+        "data": {
+          "fan": "Fan",
+          "weather": "Weather",
+          "outside_temperature": "Outside temperature sensor",
+          "outside_humidity": "Outside humidity sensor"
+        },
+        "data_description": {
+          "fan": "A dimmable light, a fan with adjustable speed, or a number that sets the speed.",
+          "weather": "Provides the outside temperature and humidity.",
+          "outside_temperature": "Optional. Replaces the temperature of the weather entity.",
+          "outside_humidity": "Optional. Replaces the humidity of the weather entity."
+        }
+      },
+      "reconfigure": {
+        "title": "Change ventilation system",
+        "description": "Choose the fan to control and where the outside air is measured. You add rooms in the next step, from the integration page.",
+        "data": {
+          "fan": "Fan",
+          "weather": "Weather",
+          "outside_temperature": "Outside temperature sensor",
+          "outside_humidity": "Outside humidity sensor"
+        },
+        "data_description": {
+          "fan": "A dimmable light, a fan with adjustable speed, or a number that sets the speed.",
+          "weather": "Provides the outside temperature and humidity.",
+          "outside_temperature": "Optional. Replaces the temperature of the weather entity.",
+          "outside_humidity": "Optional. Replaces the humidity of the weather entity."
+        }
+      }
+    },
+    "error": {
+      "fan_not_found": "This entity does not exist right now.",
+      "fan_without_speed": "The speed of this entity cannot be adjusted.",
+      "outside_required": "Choose a weather entity or an outside temperature sensor."
+    },
+    "abort": {
+      "already_configured": "This fan is already controlled by another ventilation system.",
+      "reconfigure_successful": "The changes were saved."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Room",
+      "initiate_flow": {
+        "user": "Add room",
+        "reconfigure": "Change room"
+      },
+      "step": {
+        "user": {
+          "title": "Add room",
+          "description": "The room asks for as much air as its most urgent measurement needs. Leave out the sensors that the room does not have.",
+          "data": {
+            "name": "Name",
+            "temperature": "Temperature sensor",
+            "humidity": "Humidity sensor",
+            "co2": "CO₂ sensor",
+            "cooling": "Cool with outside air",
+            "thermostat": "Thermostat"
+          },
+          "data_description": {
+            "temperature": "Needed for cooling, and to compare the humidity with the outside air.",
+            "humidity": "Needs a temperature sensor in the same room.",
+            "cooling": "Ventilate above the target temperature when it is cooler outside.",
+            "thermostat": "Optional. The room is not cooled while this thermostat is in a heating mode."
+          },
+          "sections": {
+            "overrides": {
+              "name": "Different settings for this room",
+              "description": "Leave empty to use the shared values. For example, give a bathroom a smaller humidity range and a higher maximum.",
+              "data": {
+                "temperature_gain": "Temperature response",
+                "max_temperature_demand": "Maximum temperature demand",
+                "humidity_range": "Humidity range",
+                "max_humidity_demand": "Maximum humidity demand",
+                "co2_range": "CO₂ range",
+                "max_co2_demand": "Maximum CO₂ demand"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Change room",
+          "description": "The room asks for as much air as its most urgent measurement needs. Leave out the sensors that the room does not have.",
+          "data": {
+            "name": "Name",
+            "temperature": "Temperature sensor",
+            "humidity": "Humidity sensor",
+            "co2": "CO₂ sensor",
+            "cooling": "Cool with outside air",
+            "thermostat": "Thermostat"
+          },
+          "data_description": {
+            "temperature": "Needed for cooling, and to compare the humidity with the outside air.",
+            "humidity": "Needs a temperature sensor in the same room.",
+            "cooling": "Ventilate above the target temperature when it is cooler outside.",
+            "thermostat": "Optional. The room is not cooled while this thermostat is in a heating mode."
+          },
+          "sections": {
+            "overrides": {
+              "name": "Different settings for this room",
+              "description": "Leave empty to use the shared values. For example, give a bathroom a smaller humidity range and a higher maximum.",
+              "data": {
+                "temperature_gain": "Temperature response",
+                "max_temperature_demand": "Maximum temperature demand",
+                "humidity_range": "Humidity range",
+                "max_humidity_demand": "Maximum humidity demand",
+                "co2_range": "CO₂ range",
+                "max_co2_demand": "Maximum CO₂ demand"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "name_required": "Enter a name.",
+        "temperature_required": "Humidity can only be used together with a temperature sensor.",
+        "nothing_to_control": "Choose at least a humidity sensor, a CO₂ sensor, or a temperature sensor with cooling on."
+      },
+      "abort": {
+        "reconfigure_successful": "The changes were saved."
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "temperature_gain": {
+        "name": "Temperature response"
+      },
+      "max_temperature_demand": {
+        "name": "Maximum temperature demand"
+      },
+      "min_humidity": {
+        "name": "Minimum humidity"
+      },
+      "max_humidity": {
+        "name": "Maximum humidity"
+      },
+      "humidity_range": {
+        "name": "Humidity range"
+      },
+      "max_humidity_demand": {
+        "name": "Maximum humidity demand"
+      },
+      "target_co2": {
+        "name": "Target CO₂"
+      },
+      "co2_range": {
+        "name": "CO₂ range"
+      },
+      "max_co2_demand": {
+        "name": "Maximum CO₂ demand"
+      },
+      "min_speed": {
+        "name": "Minimum speed"
+      },
+      "max_night_speed": {
+        "name": "Maximum speed at night"
+      }
+    },
+    "sensor": {
+      "demand": {
+        "name": "Ventilation demand",
+        "state_attributes": {
+          "temperature_demand": {
+            "name": "Temperature demand"
+          },
+          "humidity_demand": {
+            "name": "Humidity demand"
+          },
+          "co2_demand": {
+            "name": "CO₂ demand"
+          }
+        }
+      },
+      "target_speed": {
+        "name": "Target speed",
+        "state_attributes": {
+          "deciding_room": {
+            "name": "Deciding room"
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic": {
+        "name": "Automatic control"
+      }
+    },
+    "time": {
+      "night_end": {
+        "name": "Night end"
+      },
+      "night_start": {
+        "name": "Night start"
+      }
+    }
+  }
+}
