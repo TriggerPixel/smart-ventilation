@@ -1,27 +1,9 @@
 {
   "entity": {
-    "number": {
-      "target_temperature": { "default": "mdi:thermometer" },
-      "temperature_gain": { "default": "mdi:tune" },
-      "max_temperature_demand": { "default": "mdi:fan-chevron-up" },
-      "min_humidity": { "default": "mdi:water-minus" },
-      "max_humidity": { "default": "mdi:water-plus" },
-      "humidity_range": { "default": "mdi:tune" },
-      "max_humidity_demand": { "default": "mdi:fan-chevron-up" },
-      "target_co2": { "default": "mdi:molecule-co2" },
-      "co2_range": { "default": "mdi:tune" },
-      "max_co2_demand": { "default": "mdi:fan-chevron-up" },
-      "min_speed": { "default": "mdi:fan-chevron-down" },
-      "max_night_speed": { "default": "mdi:weather-night" }
-    },
     "sensor": {
       "demand": { "default": "mdi:fan" },
       "target_speed": { "default": "mdi:fan" }
     },
-    "switch": { "automatic": { "default": "mdi:fan-auto" } },
-    "time": {
-      "night_end": { "default": "mdi:weather-sunset-up" },
-      "night_start": { "default": "mdi:weather-night" }
-    }
+    "switch": { "automatic": { "default": "mdi:fan-auto" } }
   }
 }

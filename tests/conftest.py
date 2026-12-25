@@ -57,6 +57,7 @@ def entry() -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
         title=NAME,
+        minor_version=2,
         data={"fan": FAN, "weather": WEATHER},
         subentries_data=[
             ConfigSubentryData(
@@ -136,16 +137,13 @@ def change(hass: HomeAssistant) -> Callable[..., Any]:
 
 
 @pytest.fixture
-def number(hass: HomeAssistant) -> Callable[..., Any]:
-    """Return a function that changes a tuning value."""
+def settings(hass: HomeAssistant, system: MockConfigEntry) -> Callable[..., Any]:
+    """Return a function that changes shared settings."""
 
-    async def _number(key: str, value: float) -> None:
-        await hass.services.async_call(
-            "number",
-            "set_value",
-            {"entity_id": f"number.smart_ventilation_{key}", "value": value},
-            blocking=True,
+    async def _settings(**values: Any) -> None:
+        hass.config_entries.async_update_entry(
+            system, options={**system.options, **values}
         )
         await hass.async_block_till_done()
 
-    return _number
+    return _settings
