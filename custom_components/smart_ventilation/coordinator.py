@@ -83,7 +83,7 @@ class VentilationCoordinator:
     """Combine the rooms of a config entry into one fan speed."""
 
     def __init__(self, hass: HomeAssistant, entry: SmartVentilationConfigEntry) -> None:
-        """Initialize with defaults; the entities restore the user's values."""
+        """Initialize with the settings of the entry."""
         self.hass = hass
         self.entry = entry
         self.device_id: str | None = None
@@ -93,13 +93,20 @@ class VentilationCoordinator:
             for subentry_id, subentry in entry.subentries.items()
             if subentry.subentry_type == SUBENTRY_ROOM
         }
-        self.tuning: dict[str, float] = dict(DEFAULT_TUNING)
-        self.night: dict[str, time] = dict(DEFAULT_NIGHT)
+        self.tuning: dict[str, float] = {
+            key: entry.options.get(key, default)
+            for key, default in DEFAULT_TUNING.items()
+        }
+        self.night: dict[str, time] = {
+            key: time.fromisoformat(entry.options[key])
+            if key in entry.options
+            else default
+            for key, default in DEFAULT_NIGHT.items()
+        }
         self.automatic = True
         self.result = Result()
         self._started = False
         self._listeners: list[CALLBACK_TYPE] = []
-        self._unsub_night: list[CALLBACK_TYPE] = []
         self._task: asyncio.Task[None] | None = None
         self._apply_again = False
         # The last command, until the fan reports a state again.
@@ -108,7 +115,7 @@ class VentilationCoordinator:
 
     @callback
     def async_start(self) -> None:
-        """Start listening, after the entities restored their values."""
+        """Start listening, after the switch restored its state."""
         sources = {
             config[key]
             for config, keys in (
@@ -136,8 +143,16 @@ class VentilationCoordinator:
                 self.hass, self.fan_entity_id, self._fan_changed
             )
         )
-        on_unload(self._stop_night)
-        self._track_night()
+        for moment in set(self.night.values()):
+            on_unload(
+                async_track_time_change(
+                    self.hass,
+                    self._night_changed,
+                    hour=moment.hour,
+                    minute=moment.minute,
+                    second=moment.second,
+                )
+            )
         # Sensors come and go while Home Assistant starts; do not chase them.
         on_unload(async_at_started(self.hass, self._hass_started))
 
@@ -146,20 +161,6 @@ class VentilationCoordinator:
         """Call the listener after each calculation."""
         self._listeners.append(listener)
         return lambda: self._listeners.remove(listener)
-
-    @callback
-    def async_set_tuning(self, key: str, value: float) -> None:
-        """Change a tuning value."""
-        self.tuning[key] = value
-        self.async_recalculate(force=True)
-
-    @callback
-    def async_set_night(self, key: str, value: time) -> None:
-        """Change the start or end of the night."""
-        self.night[key] = value
-        if self._started:
-            self._track_night()
-        self.async_recalculate(force=True)
 
     @callback
     def async_set_automatic(self, automatic: bool) -> None:
@@ -241,25 +242,6 @@ class VentilationCoordinator:
             event.data["old_state"]
         ):
             self.async_recalculate(force=True)
-
-    @callback
-    def _track_night(self) -> None:
-        self._stop_night()
-        self._unsub_night = [
-            async_track_time_change(
-                self.hass,
-                self._night_changed,
-                hour=moment.hour,
-                minute=moment.minute,
-                second=moment.second,
-            )
-            for moment in set(self.night.values())
-        ]
-
-    @callback
-    def _stop_night(self) -> None:
-        while self._unsub_night:
-            self._unsub_night.pop()()
 
     @callback
     def _night_changed(self, _now: datetime) -> None:

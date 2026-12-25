@@ -8,8 +8,22 @@ from homeassistant.helpers import device_registry as dr
 
 from .coordinator import SmartVentilationConfigEntry, VentilationCoordinator
 from .entity import device_details
+from .migration import settings_from_entities
 
-PLATFORMS = [Platform.NUMBER, Platform.SENSOR, Platform.SWITCH, Platform.TIME]
+PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant, entry: SmartVentilationConfigEntry
+) -> bool:
+    """Migrate an entry of an earlier version."""
+    if entry.minor_version < 2:
+        hass.config_entries.async_update_entry(
+            entry,
+            options={**settings_from_entities(hass, entry), **entry.options},
+            minor_version=2,
+        )
+    return True
 
 
 async def async_setup_entry(

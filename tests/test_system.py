@@ -11,10 +11,9 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
     mock_restore_cache,
-    mock_restore_cache_with_extra_data,
 )
 
-from custom_components.smart_ventilation.const import DEFAULT_TUNING, DOMAIN
+from custom_components.smart_ventilation.const import DOMAIN
 from custom_components.smart_ventilation.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -32,15 +31,13 @@ async def test_starts_at_minimum_with_defaults(hass, system, calls) -> None:
     assert calls == [1]
     assert value(hass, SPEED) == "1"
     assert hass.states.get(SPEED).attributes["deciding_room"] is None
-    for key, default in DEFAULT_TUNING.items():
-        translated = {
-            "temperature_gain": "temperature_response",
-            "min_humidity": "minimum_humidity",
-            "max_humidity": "maximum_humidity",
-            "min_speed": "minimum_speed",
-            "max_night_speed": "maximum_speed_at_night",
-        }.get(key, key.replace("max_", "maximum_"))
-        assert float(value(hass, f"number.smart_ventilation_{translated}")) == default
+    assert {state.domain for state in hass.states.async_all()} == {
+        "climate",
+        "light",
+        "sensor",
+        "switch",
+        "weather",
+    }
 
 
 async def test_highest_room_wins(hass, system, calls, change) -> None:
@@ -97,20 +94,22 @@ async def test_missing_readings(hass, system, calls, change) -> None:
     assert calls == []
 
 
-async def test_settings_apply_immediately(hass, system, calls, change, number) -> None:
+async def test_settings_apply_immediately(
+    hass, system, calls, change, settings
+) -> None:
     await change("sensor.living_co2", 1250)
-    await number("target_co2", 650)
+    await settings(target_co2=650)
     assert calls[-1] == 40
-    await number("co2_range", 1000)
+    await settings(co2_range=1000)
     assert calls[-1] == 60
-    await number("maximum_co2_demand", 55)
+    await settings(max_co2_demand=55)
     assert calls[-1] == 55
-    await number("minimum_speed", 70)
+    await settings(min_speed=70)
     assert calls[-1] == 70
 
 
-async def test_minimum_zero_turns_fan_off(hass, system, calls, number) -> None:
-    await number("minimum_speed", 0)
+async def test_minimum_zero_turns_fan_off(hass, system, calls, settings) -> None:
+    await settings(min_speed=0)
     assert value(hass, FAN) == "off"
 
 
@@ -185,8 +184,8 @@ async def test_commands_do_not_overlap(hass, system, change) -> None:
     assert speeds == [50, 1]
 
 
-async def test_night_cap(hass, system, calls, change, number, freezer) -> None:
-    await number("maximum_speed_at_night", 40)
+async def test_night_cap(hass, system, calls, change, settings, freezer) -> None:
+    await settings(max_night_speed=40)
     await change("sensor.living_co2", 2000)
 
     async def at(hour: int, minute: int = 0) -> int:
@@ -205,66 +204,30 @@ async def test_night_cap(hass, system, calls, change, number, freezer) -> None:
     assert value(hass, LIVING) == "75"  # The cap limits the fan, not the demand.
     assert await at(8) == 75
 
-    await hass.services.async_call(
-        "time",
-        "set_value",
-        {"entity_id": "time.smart_ventilation_night_start", "time": "20:30:00"},
-        blocking=True,
-    )
+    await settings(night_start="20:30:00")
     assert await at(20, 29) == 75
     assert await at(20, 30) == 40
-    await hass.services.async_call(
-        "time",
-        "set_value",
-        {"entity_id": "time.smart_ventilation_night_end", "time": "20:30:00"},
-        blocking=True,
-    )
-    await hass.async_block_till_done()
+    await settings(night_end="20:30:00")
     assert calls[-1] == 75  # Equal times: no night.
 
 
-async def test_restores_settings(hass, entry, calls, neutral) -> None:
-    mock_restore_cache_with_extra_data(
-        hass,
-        [
-            (
-                State("number.smart_ventilation_target_co2", "800"),
-                {
-                    "native_value": 800,
-                    "native_min_value": 300,
-                    "native_max_value": 2000,
-                    "native_step": 10,
-                    "native_unit_of_measurement": "ppm",
-                },
-            )
-        ],
-    )
-    hass.states.async_set("sensor.living_co2", "1250")
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    assert value(hass, "number.smart_ventilation_target_co2") == "800"
-    assert calls == [30]
-
-
-async def test_restores_switch_and_night(hass, entry, calls, neutral) -> None:
-    mock_restore_cache(
-        hass,
-        [State(SWITCH, "off"), State("time.smart_ventilation_night_end", "06:15:00")],
-    )
+async def test_restores_switch(hass, entry, calls, neutral) -> None:
+    mock_restore_cache(hass, [State(SWITCH, "off")])
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert value(hass, SWITCH) == "off"
-    assert value(hass, "time.smart_ventilation_night_end") == "06:15:00"
     assert calls == []
 
 
-async def test_reload_keeps_settings(hass, system, calls, number) -> None:
-    await number("target_co2", 900)
-    assert await hass.config_entries.async_reload(system.entry_id)
-    await hass.async_block_till_done()
-    assert value(hass, "number.smart_ventilation_target_co2") == "900.0"
+async def test_settings_keep_automatic_control_off(
+    hass, system, calls, settings
+) -> None:
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": SWITCH}, blocking=True
+    )
+    await settings(min_speed=30)
+    assert value(hass, SWITCH) == "off"
     assert calls == [1]
 
 
