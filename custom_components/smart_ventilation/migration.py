@@ -18,7 +18,7 @@ from .const import DEFAULT_NIGHT, DOMAIN
 def settings_from_entities(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     """Return the last values of the setting entities, and remove the entities."""
     registry = er.async_get(hass)
-    last_states = restore_state.async_get(hass).last_states
+    restore_data = restore_state.async_get(hass)
     settings: dict[str, Any] = {}
     for key, selector in SETTINGS.items():
         is_time = key in DEFAULT_NIGHT
@@ -29,8 +29,14 @@ def settings_from_entities(hass: HomeAssistant, entry: ConfigEntry) -> dict[str,
         )
         if entity_id is None:
             continue
+        # Home Assistant 2026.11 looks the state up by its registry entry, so this
+        # has to happen before the entity is removed.
+        if hasattr(restore_data, "async_get_stored_state"):
+            stored = restore_data.async_get_stored_state(entity_id)
+        else:
+            stored = restore_data.last_states.get(entity_id)
         registry.async_remove(entity_id)
-        if (stored := last_states.get(entity_id)) is None:
+        if stored is None:
             continue
         if is_time:
             value = stored.state.state
