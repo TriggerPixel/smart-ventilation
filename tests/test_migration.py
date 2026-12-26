@@ -1,11 +1,9 @@
 """Settings were entities in version 1.1 and are options since 1.2."""
 
 from homeassistant.core import State
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, restore_state
+from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    mock_restore_cache_with_extra_data,
-)
 
 from custom_components.smart_ventilation.config_flow import SETTINGS
 from custom_components.smart_ventilation.const import (
@@ -36,13 +34,28 @@ def number(entity_id, state, native_value):
     return State(entity_id, state), {"native_value": native_value}
 
 
-async def test_settings_are_carried_over(hass, old_entry, calls) -> None:
+async def load_stored_states(hass, hass_storage, states) -> None:
+    """Load states the way Home Assistant does, which differs between versions."""
+    now = dt_util.utcnow().isoformat()
+    hass_storage[restore_state.STORAGE_KEY] = {
+        "version": restore_state.STORAGE_VERSION,
+        "key": restore_state.STORAGE_KEY,
+        "data": [
+            {"state": state.as_dict(), "extra_data": extra_data, "last_seen": now}
+            for state, extra_data in states
+        ],
+    }
+    await restore_state.async_get(hass).async_load()
+
+
+async def test_settings_are_carried_over(hass, hass_storage, old_entry, calls) -> None:
     registry = er.async_get(hass)
     registry.async_update_entity(
         "number.smart_ventilation_target_co2", new_entity_id="number.renamed"
     )
-    mock_restore_cache_with_extra_data(
+    await load_stored_states(
         hass,
+        hass_storage,
         [
             number("number.renamed", "800", 800),
             # Shown in °F, stored in °C.
